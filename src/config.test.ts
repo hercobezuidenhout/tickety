@@ -17,6 +17,18 @@ describe('parseSettings', () => {
     expect(parseSettings({}).removePrefix).toBe('3')
   })
 
+  it('defaults the theme to coffee and keeps a valid theme', () => {
+    expect(parseSettings({}).theme).toBe('coffee')
+    expect(parseSettings({ theme: 'christmas' }).theme).toBe('christmas')
+    expect(parseSettings({ theme: 'snow' }).theme).toBe('coffee')
+  })
+
+  it('defaults the background mode to color and keeps a valid mode', () => {
+    expect(parseSettings({}).backgroundMode).toBe('color')
+    expect(parseSettings({ backgroundMode: 'grayscale' }).backgroundMode).toBe('grayscale')
+    expect(parseSettings({ backgroundMode: 'sepia' }).backgroundMode).toBe('color')
+  })
+
   it('falls back to all default prefixes when the remove prefix clashes', () => {
     const settings = parseSettings({ leftPrefix: '5', rightPrefix: '6', removePrefix: '51' })
     expect([settings.leftPrefix, settings.rightPrefix, settings.removePrefix]).toEqual(['0', '1', '3'])

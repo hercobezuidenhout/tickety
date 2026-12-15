@@ -141,6 +141,8 @@ Edit `src/config.json`, then build again. The settings are built into the app.
 | Setting | What it does |
 |---|---|
 | `stageSeconds` | How long each number stays on the big tile |
+| `theme` | `coffee` (cups and sandwiches) or `christmas` (trees, candy canes and presents, with blinking lights on top) |
+| `backgroundMode` | For the `christmas` theme: `color` (full colour background) or `grayscale` (grey background pictures, lights keep their colour) |
 | `leftPrefix` | The digits that start an order in the left column (default `0`) |
 | `rightPrefix` | The digits that start an order in the right column (default `1`). |
 | `removePrefix` | The digits typed in front of an order to remove it (default `3`). None of the three prefixes can start with another. |

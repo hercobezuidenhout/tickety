@@ -1,5 +1,7 @@
 {
   "stageSeconds": 180,
+  "theme": "christmas",
+  "backgroundMode": "color",
   "ticketSize": "medium",
   "ticketColumns": 1,
   "leftPrefix": "0",

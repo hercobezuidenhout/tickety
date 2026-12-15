@@ -3,10 +3,16 @@ import { isHexColor } from './colors'
 
 export const ticketSizes = ['small', 'medium', 'large'] as const
 export type TicketSize = (typeof ticketSizes)[number]
+export const themes = ['coffee', 'christmas'] as const
+export type Theme = (typeof themes)[number]
+export const backgroundModes = ['color', 'grayscale'] as const
+export type BackgroundMode = (typeof backgroundModes)[number]
 export const maxTicketColumns = 4
 
 export type Settings = {
   stageSeconds: number
+  theme: Theme
+  backgroundMode: BackgroundMode
   ticketSize: TicketSize
   ticketColumns: number
   leftPrefix: string
@@ -57,6 +63,12 @@ const prefix = (value: unknown, fallback: string) =>
 const ticketSize = (value: unknown, fallback: TicketSize) =>
   ticketSizes.find((size) => size === value) ?? fallback
 
+const theme = (value: unknown, fallback: Theme) =>
+  themes.find((t) => t === value) ?? fallback
+
+const backgroundMode = (value: unknown, fallback: BackgroundMode) =>
+  backgroundModes.find((m) => m === value) ?? fallback
+
 const ticketColumns = (value: unknown, fallback: number) =>
   Math.min(maxTicketColumns, Math.max(1, Math.floor(positiveNumber(value, fallback))))
 
@@ -67,6 +79,8 @@ export const parseSettings = (raw: Raw): Settings => {
   const clash = prefixesClash(leftPrefix, rightPrefix, removePrefix)
   return {
     stageSeconds: positiveNumber(raw.stageSeconds, 60),
+    theme: theme(raw.theme, 'coffee'),
+    backgroundMode: backgroundMode(raw.backgroundMode, 'color'),
     ticketSize: ticketSize(raw.ticketSize, 'medium'),
     ticketColumns: ticketColumns(raw.ticketColumns, 1),
     leftPrefix: clash ? '0' : leftPrefix,

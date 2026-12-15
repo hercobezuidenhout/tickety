@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { contrastRatio, isHexColor, minContrast } from './colors'
-import { maxTicketColumns, parseSettings, prefixesClash, ticketSizes, type Settings } from './config'
+import { backgroundModes, maxTicketColumns, parseSettings, prefixesClash, themes, ticketSizes, type Settings } from './config'
 
 export const GearIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -87,6 +87,38 @@ export default function SettingsDialog({ settings, onSave, onReset, onClose }: P
         </label>
 
         <div className="grid grid-cols-2 gap-4">
+          <label className={label}>
+            Theme
+            <select
+              className={field}
+              value={draft.theme}
+              onChange={(e) => setDraft({ ...draft, theme: e.target.value as Settings['theme'] })}
+            >
+              {themes.map((t) => (
+                <option key={t} value={t}>
+                  {t[0].toUpperCase() + t.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {draft.theme === 'christmas' && (
+            <label className={label}>
+              Background colours
+              <select
+                className={field}
+                value={draft.backgroundMode}
+                onChange={(e) =>
+                  setDraft({ ...draft, backgroundMode: e.target.value as Settings['backgroundMode'] })
+                }
+              >
+                {backgroundModes.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {mode === 'color' ? 'Full colour' : 'Grayscale'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className={label}>
             Ticket size
             <select

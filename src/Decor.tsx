@@ -1,5 +1,8 @@
-// Decorative background: coffee cups and sandwiches scattered around the screen.
-// A takeaway coffee cup: lid, tapered body and a sleeve.
+import type { Theme } from './config'
+import caneUrl from './assets/christmas/cane.svg'
+import presentUrl from './assets/christmas/present.svg'
+import treeUrl from './assets/christmas/tree.svg'
+
 export const Cup = () => (
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
     <path d="M26 34 32 88h36l6-54" fill="currentColor" fillOpacity="0.25" />
@@ -9,7 +12,6 @@ export const Cup = () => (
   </svg>
 )
 
-// A triangle sandwich: pointed top slice, wavy filling, flat bottom slice.
 const Sandwich = () => (
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
     <g transform="translate(50 50) scale(1.2) translate(-50 -50)">
@@ -25,47 +27,82 @@ const Sandwich = () => (
   </svg>
 )
 
-type Item = { kind: 'cup' | 'sandwich'; top: number; left: number; size: number; rotate: number }
+type CoffeeKind = 'cup' | 'sandwich'
+type ChristmasKind = 'tree' | 'cane' | 'present'
+type Kind = CoffeeKind | ChristmasKind
 
-// A staggered grid covering the whole screen, every item the same size and
-// the same distance from its neighbours. Only the tilt varies, and it comes
-// from the cell index so the pattern never changes between renders.
+type Item = { kind: Kind; top: number; left: number; size: number; rotate: number }
+
 const COLS = 9
 const ROWS = 5
 const SIZE = 7
 
-const items: Item[] = Array.from({ length: COLS * ROWS }, (_, i) => {
-  const row = Math.floor(i / COLS)
-  const col = i % COLS
-  return {
-    kind: (row + col) % 2 === 0 ? 'cup' : 'sandwich',
-    top: ((row + 0.5) / ROWS) * 100,
-    left: ((col + 0.5 + (row % 2) * 0.5) / (COLS + 0.5)) * 100,
-    size: SIZE,
-    rotate: (i % 2 === 0 ? 1 : -1) * (8 + (i % 3) * 5),
-  }
-})
+const coffeeKinds: CoffeeKind[] = ['cup', 'sandwich']
+const christmasKinds: ChristmasKind[] = ['tree', 'cane', 'present']
 
-export default function Decor() {
+const buildItems = (kinds: Kind[]): Item[] =>
+  Array.from({ length: COLS * ROWS }, (_, i) => {
+    const row = Math.floor(i / COLS)
+    const col = i % COLS
+    return {
+      kind: kinds[(row + col) % kinds.length],
+      top: ((row + 0.5) / ROWS) * 100,
+      left: ((col + 0.5 + (row % 2) * 0.5) / (COLS + 0.5)) * 100,
+      size: SIZE,
+      rotate: (i % 2 === 0 ? 1 : -1) * (8 + (i % 3) * 5),
+    }
+  })
+
+const patterns: Record<Theme, Item[]> = {
+  coffee: buildItems(coffeeKinds),
+  christmas: buildItems(christmasKinds),
+}
+
+const coffeeShapes: Record<CoffeeKind, () => React.JSX.Element> = {
+  cup: Cup,
+  sandwich: Sandwich,
+}
+
+const christmasImages: Record<ChristmasKind, string> = {
+  tree: treeUrl,
+  cane: caneUrl,
+  present: presentUrl,
+}
+
+export default function Decor({ theme, grayscale = false }: { theme: Theme; grayscale?: boolean }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden text-slate-400 opacity-40">
-      {items.map((it, i) => (
-        <div
-          key={i}
-          className="absolute"
-          style={{
-            top: `${it.top}%`,
-            left: `${it.left}%`,
-            width: `${it.size}vw`,
-            height: `${it.size}vw`,
-            marginTop: `-${it.size / 2}vw`,
-            marginLeft: `-${it.size / 2}vw`,
-            transform: `rotate(${it.rotate}deg)`,
-          }}
-        >
-          {it.kind === 'cup' ? <Cup /> : <Sandwich />}
-        </div>
-      ))}
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 overflow-hidden text-slate-400 opacity-40${grayscale ? ' grayscale' : ''}`}
+    >
+      {patterns[theme].map((it, i) => {
+        const Shape = theme === 'coffee' ? coffeeShapes[it.kind as CoffeeKind] : null
+        return (
+          <div
+            key={i}
+            className="absolute"
+            style={{
+              top: `${it.top}%`,
+              left: `${it.left}%`,
+              width: `${it.size}vw`,
+              height: `${it.size}vw`,
+              marginTop: `-${it.size / 2}vw`,
+              marginLeft: `-${it.size / 2}vw`,
+              transform: `rotate(${it.rotate}deg)`,
+            }}
+          >
+            {Shape ? (
+              <Shape />
+            ) : (
+              <img
+                src={christmasImages[it.kind as ChristmasKind]}
+                alt=""
+                className="h-full w-full object-contain"
+              />
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

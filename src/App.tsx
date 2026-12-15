@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { clearSettings, defaultSettings, loadSettings, saveSettings, type Settings, type TicketSize } from './config'
+import ChristmasLights from './ChristmasLights'
 import Countdown from './Countdown'
 import Decor from './Decor'
 import { emptyOrders, kinds, ordersReducer, parseEntry, type Kind } from './orders'
@@ -72,10 +73,11 @@ function App() {
 
   return (
     <div
-      className="relative flex h-screen overflow-hidden p-12"
+      className={`relative flex h-screen overflow-hidden p-12 ${config.theme === 'christmas' ? 'pt-32' : ''}`}
       style={{ backgroundColor: colors.background, color: colors.text }}
     >
-      <Decor />
+      <Decor theme={config.theme} grayscale={config.theme === 'christmas' && config.backgroundMode === 'grayscale'} />
+      {config.theme === 'christmas' && <ChristmasLights />}
       <button
         type="button"
         aria-label="Settings"
