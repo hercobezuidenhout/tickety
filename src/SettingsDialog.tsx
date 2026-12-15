@@ -61,6 +61,7 @@ export default function SettingsDialog({ settings, onSave, onReset, onClose }: P
     e.preventDefault()
     if (!valid) return
     onSave(parseSettings({ ...draft, stageSeconds }))
+    dialogRef.current?.close()
   }
 
   const field = 'w-full rounded-lg border-2 border-gray-400 bg-white px-3 py-2 text-lg text-slate-900'
@@ -272,7 +273,10 @@ export default function SettingsDialog({ settings, onSave, onReset, onClose }: P
             <button
               type="button"
               className="rounded-lg border-2 border-gray-400 px-4 py-2 font-bold"
-              onClick={onReset}
+              onClick={() => {
+                onReset()
+                dialogRef.current?.close()
+              }}
             >
               Reset to defaults
             </button>

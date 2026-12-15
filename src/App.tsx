@@ -18,10 +18,32 @@ const visibleRows: Record<TicketSize, number> = { small: 6, medium: 5, large: 3 
 
 function App() {
   const inputRef = useRef<HTMLInputElement>(null)
+  const settingsOpenRef = useRef(false)
   const [value, setValue] = useState('')
   const [orders, dispatch] = useReducer(ordersReducer, emptyOrders)
   const [config, setConfig] = useState<Settings>(loadSettings)
   const [settingsOpen, setSettingsOpen] = useState(false)
+
+  useEffect(() => {
+    settingsOpenRef.current = settingsOpen
+  }, [settingsOpen])
+
+  useEffect(() => {
+    if (settingsOpen) return
+    const focusInput = () => {
+      inputRef.current?.focus()
+      inputRef.current?.setSelectionRange(
+        inputRef.current.value.length,
+        inputRef.current.value.length,
+      )
+    }
+    focusInput()
+    const raf = requestAnimationFrame(() => {
+      focusInput()
+      window.setTimeout(focusInput, 0)
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [settingsOpen])
   const { colors } = config
   const stageMs = config.stageSeconds * 1000
   const maxVisible = visibleRows[config.ticketSize] * config.ticketColumns
@@ -31,20 +53,30 @@ function App() {
   }
 
   const closeSettings = () => {
+    settingsOpenRef.current = false
     setSettingsOpen(false)
     inputRef.current?.focus()
+    inputRef.current?.setSelectionRange(
+      inputRef.current.value.length,
+      inputRef.current.value.length,
+    )
+    window.setTimeout(() => {
+      inputRef.current?.focus()
+      inputRef.current?.setSelectionRange(
+        inputRef.current.value.length,
+        inputRef.current.value.length,
+      )
+    }, 0)
   }
 
   const saveConfig = (next: Settings) => {
     saveSettings(next)
     setConfig(next)
-    closeSettings()
   }
 
   const resetConfig = () => {
     clearSettings()
     setConfig(defaultSettings)
-    closeSettings()
   }
 
   // Each column is its own line. Orders wait with no timer. Only the one on
@@ -83,7 +115,11 @@ function App() {
         aria-label="Settings"
         className="absolute right-1 bottom-13 z-10 h-10 w-10 cursor-pointer opacity-60 hover:opacity-100"
         style={{ color: colors.text }}
-        onClick={() => setSettingsOpen(true)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          settingsOpenRef.current = true
+          setSettingsOpen(true)
+        }}
       >
         <GearIcon />
       </button>
@@ -142,7 +178,14 @@ function App() {
             inputMode="numeric"
             value={value}
             onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
-            onBlur={() => !settingsOpen && inputRef.current?.focus()}
+            onBlur={() => {
+              if (settingsOpenRef.current) return
+              inputRef.current?.focus()
+              inputRef.current?.setSelectionRange(
+                inputRef.current.value.length,
+                inputRef.current.value.length,
+              )
+            }}
           />
         </form>
       </section>
